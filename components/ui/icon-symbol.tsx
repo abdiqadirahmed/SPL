@@ -18,6 +18,23 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chevron.left': 'chevron-left',
+  'star': 'star',
+  'xmark': 'close',
+  'list.number': 'format-list-numbered',
+  'calendar': 'event',
+  'magnifyingglass': 'search',
+  'person.circle': 'account-circle',
+  'shield.fill': 'admin-panel-settings',
+  'lock.fill': 'lock',
+  'sportscourt.fill': 'sports-soccer',
+  'plus': 'add',
+  'rectangle.portrait.and.arrow.right': 'logout',
+  'pencil.circle.fill': 'edit',
+  'trash': 'delete',
+  'wifi': 'wifi',
+  'wifi.slash': 'wifi-off',
+  'chart.bar.fill': 'bar-chart',
 } as IconMapping;
 
 /**

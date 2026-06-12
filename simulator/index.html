@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootballApp - Pro Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --bg-dark: #0F172A;
+            --ide-bg: #1E293B;
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: #E2E8F0;
+        }
+
+        /* Sidebar - mimicking IDE file tree */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #0B0F1A;
+            border-right: 1px solid #1E293B;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        .sidebar h2 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #64748B;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-item:hover { background: #1E293B; color: white; }
+        .file-item.active { background: #1E293B; color: var(--primary); font-weight: 600; }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #111827;
+        }
+
+        .toolbar {
+            height: 50px;
+            background: #0B0F1A;
+            border-bottom: 1px solid #1E293B;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .device-info { font-size: 0.85rem; color: #94A3B8; }
+
+        .controls { display: flex; gap: 10px; }
+        .btn {
+            background: #1E293B;
+            border: 1px solid #334155;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn:hover { background: #334155; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+
+        .preview-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%);
+            padding: 20px;
+            overflow: auto;
+        }
+
+        /* NATIVE SIMULATOR STYLING */
+        .iphone-frame {
+            position: relative;
+            width: 390px; /* iPhone 14 Pro width */
+            height: 844px; /* iPhone 14 Pro height */
+            background: #000;
+            border-radius: 54px;
+            box-shadow: 
+                0 0 0 4px #1F1F1F, 
+                0 0 0 11px #0A0A0A, 
+                0 0 0 13px #333,
+                0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            transition: all 0.3s ease;
+        }
+
+        /* The Screen */
+        .screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 42px;
+            overflow: hidden;
+        }
+
+        /* Dynamic Island */
+        .dynamic-island {
+            position: absolute;
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 125px;
+            height: 35px;
+            background: #000;
+            border-radius: 20px;
+            z-index: 100;
+        }
+
+        /* Status Bar (mimics iOS) */
+        .status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 34px 8px;
+            color: #000;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 99;
+            pointer-events: none;
+        }
+
+        /* Iframe */
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #f8fafc;
+        }
+
+        /* Home Indicator */
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 5px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        /* Side Buttons */
+        .btn-silent, .btn-vol-up, .btn-vol-down, .btn-power {
+            position: absolute;
+            background: #333;
+            border-radius: 2px;
+        }
+        .btn-silent { left: -14px; top: 100px; width: 3px; height: 26px; }
+        .btn-vol-up { left: -14px; top: 160px; width: 3px; height: 60px; }
+        .btn-vol-down { left: -14px; top: 235px; width: 3px; height: 60px; }
+        .btn-power { right: -14px; top: 180px; width: 3px; height: 100px; }
+
+        /* Tablet Mode */
+        .is-tablet { width: 768px; height: 1024px; border-radius: 40px; padding: 20px; }
+        .is-tablet .screen { border-radius: 20px; }
+        .is-tablet .dynamic-island { display: none; }
+        .is-tablet .status-bar { padding: 0 20px 8px; }
+
+        /* Dark Mode Toggle */
+        .dark-mode .status-bar { color: #fff; }
+        .dark-mode .home-indicator { background: rgba(255,255,255,0.2); }
+
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="sidebar">
+        <h2>Simulator Project</h2>
+        <div class="file-item active">📁 footballApp</div>
+        <div class="file-item">└─ 📁 app</div>
+        <div class="file-item">└─ 📁 components</div>
+        <div class="file-item">└─ 📁 constants</div>
+        <div style="margin-top: auto;">
+            <p style="font-size: 0.7rem; color: #475569;">OS: Windows/React Native</p>
+            <p style="font-size: 0.7rem; color: #475569;">Core: Expo 52</p>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="toolbar">
+            <div class="device-info">
+                iPhone 14 Pro — iOS 17.2
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="toggleSize('mobile')">iPhone</button>
+                <button class="btn" onclick="toggleSize('tablet')">iPad</button>
+                <button class="btn" onclick="toggleTheme()">Theme</button>
+                <button class="btn btn-primary" onclick="reload()">Reload App</button>
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div class="iphone-frame" id="frame">
+                <div class="btn-silent"></div>
+                <div class="btn-vol-up"></div>
+                <div class="btn-vol-down"></div>
+                <div class="btn-power"></div>
+                
+                <div class="dynamic-island"></div>
+                
+                <div class="status-bar">
+                    <div id="time">9:41</div>
+                    <div style="display: flex; gap: 4px;">
+                        <span>📶</span>
+                        <span>📶</span>
+                        <span>🔋</span>
+                    </div>
+                </div>
+
+                <div class="screen">
+                    <div id="loading-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #111827; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 20px;">
+                        <div class="spinner" style="width: 40px; height: 40px; border: 4px solid #1E293B; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;"></div>
+                        <h3 style="color: white; margin-bottom: 10px;">Connecting to App...</h3>
+                        <p style="font-size: 0.8rem; color: #94A3B8;">Make sure your terminal shows <br><b>"Web is waiting on http://localhost:8081"</b></p>
+                        <div id="error-guide" style="display: none; margin-top: 20px;">
+                            <p style="color: #F87171; font-weight: 600; font-size: 0.9rem;">Still not loading?</p>
+                            <p style="font-size: 0.75rem; color: #64748B; margin-top: 8px;">1. Press <b>Ctrl+C</b> in terminal<br>2. Run <b>npm start</b><br>3. Press <b>w</b> key</p>
+                        </div>
+                    </div>
+                    <iframe id="app-frame" src="http://localhost:8081" title="App Preview" onload="onFrameLoad()"></iframe>
+                    <div class="home-indicator"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').innerText = `${hours}:${minutes}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function toggleSize(type) {
+            const frame = document.getElementById('frame');
+            if (type === 'tablet') {
+                frame.classList.add('is-tablet');
+                document.querySelector('.device-info').innerText = 'iPad Pro — iOS 17.2';
+            } else {
+                frame.classList.remove('is-tablet');
+                document.querySelector('.device-info').innerText = 'iPhone 14 Pro — iOS 17.2';
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        const frame = document.getElementById('app-frame');
+        const overlay = document.getElementById('loading-overlay');
+        const errorGuide = document.getElementById('error-guide');
+
+        function onFrameLoad() {
+            overlay.style.display = 'none';
+        }
+
+        function reload() {
+            overlay.style.display = 'flex';
+            errorGuide.style.display = 'none';
+            frame.src = frame.src;
+            
+            // Show help after 5 seconds if still hasn't loaded
+            setTimeout(() => {
+                if (overlay.style.display !== 'none') {
+                    errorGuide.style.display = 'block';
+                }
+            }, 5000);
+        }
+
+        // Initial check
+        setTimeout(() => {
+            if (overlay.style.display !== 'none') {
+                errorGuide.style.display = 'block';
+            }
+        }, 5000);
+
+        // CSS for spinner
+        const style = document.createElement('style');
+        style.textContent = '@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
